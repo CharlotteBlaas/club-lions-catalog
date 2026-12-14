@@ -13,11 +13,18 @@
   const categoriesByAssortment = new Map([
     ['hmc', hmcCategories],
     ['alleen hmc', hmcCategories],
+    ['uniquement hmc', hmcCategories],
     ['mrc', mrcCategories],
     ['alleen mrc + pipe', mrcCategories],
     ['alleen mrc + pijptabak', mrcCategories],
     ['mrc + pijptabak', mrcCategories],
+    ['uniquement mrc + tabac a pipe', mrcCategories],
+    ['mrc + tabac a pipe', mrcCategories],
     ['alle categorieen', [
+      'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
+      'pijptabak-benl', 'pijptabak-befr'
+    ]],
+    ['toutes les categories', [
       'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
       'pijptabak-benl', 'pijptabak-befr'
     ]],
@@ -25,15 +32,16 @@
       'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
       'pijptabak-benl', 'pijptabak-befr'
     ]],
-    ['hmc mrc pijptabak', [
+    ['hmc + mrc + pipe', [
       'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
       'pijptabak-benl', 'pijptabak-befr'
     ]],
-    ['hmc + mrc + pipe', [
+    ['hmc + mrc + tabac a pipe', [
       'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
       'pijptabak-benl', 'pijptabak-befr'
     ]]
   ]);
+
 
   const assortmentNavigation = catalog.querySelector('.cl-assortment__categories');
   const categoryButtons = catalog.querySelectorAll('[data-assortment-target]');
@@ -449,7 +457,6 @@
       );
 
     if (image && modalImage) {
-      modalImage.classList.toggle('is-rotated', card.dataset.productCode === '3000028066');
       modalImage.src = image.src;
 
       modalImage.alt =
@@ -463,7 +470,6 @@
       }
     } else {
       if (modalImage) {
-        modalImage.classList.remove('is-rotated');
         modalImage.removeAttribute('src');
         modalImage.alt = '';
         modalImage.style.display = 'none';
