@@ -15,7 +15,21 @@
     ['alleen hmc', hmcCategories],
     ['mrc', mrcCategories],
     ['alleen mrc + pipe', mrcCategories],
+    ['alleen mrc + pijptabak', mrcCategories],
+    ['mrc + pijptabak', mrcCategories],
     ['alle categorieen', [
+      'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
+      'pijptabak-benl', 'pijptabak-befr'
+    ]],
+    ['hmc + mrc + pijptabak', [
+      'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
+      'pijptabak-benl', 'pijptabak-befr'
+    ]],
+    ['hmc mrc pijptabak', [
+      'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
+      'pijptabak-benl', 'pijptabak-befr'
+    ]],
+    ['hmc + mrc + pipe', [
       'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
       'pijptabak-benl', 'pijptabak-befr'
     ]]
@@ -34,6 +48,28 @@
 
   const brandSections =
     catalog.querySelectorAll('.cl-products-section');
+
+
+  // Keep products from the same blend together within each brand.
+  brandSections.forEach(function (section) {
+    const grid = section.querySelector('.cl-products-grid');
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll('.cl-product-card'));
+    const groups = new Map();
+    cards.forEach(function (card) {
+      const description = (card.dataset.description || '').trim().toLowerCase();
+      const blend = [card.dataset.wrapper, card.dataset.binder, card.dataset.filler]
+        .map(value => (value || '').trim().toLowerCase()).join('|');
+      const key = card.dataset.assortmentTabs.startsWith('hmc-')
+        ? `${description}|${blend}`
+        : `${card.dataset.productName || ''}|${card.dataset.format || ''}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(card);
+    });
+    groups.forEach(function (group) {
+      group.forEach(card => grid.appendChild(card));
+    });
+  });
 
   const summaryList =
     catalog.querySelector('.cl-summary__list');
@@ -390,7 +426,7 @@
     }
 
     const subject = mailSubject.replace(/[\r\n]+/g, ' ');
-    window.location.href = 'mailto:?subject=' + encodeURIComponent(subject)
+    window.location.href = 'mailto:STG.belux@st-group.com?subject=' + encodeURIComponent(subject)
       + '&body=' + encodeURIComponent(lines.join('\r\n'));
   }
 
@@ -413,6 +449,7 @@
       );
 
     if (image && modalImage) {
+      modalImage.classList.toggle('is-rotated', card.dataset.productCode === '3000028066');
       modalImage.src = image.src;
 
       modalImage.alt =
@@ -426,6 +463,7 @@
       }
     } else {
       if (modalImage) {
+        modalImage.classList.remove('is-rotated');
         modalImage.removeAttribute('src');
         modalImage.alt = '';
         modalImage.style.display = 'none';
