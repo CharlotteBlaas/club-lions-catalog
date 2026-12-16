@@ -394,24 +394,24 @@
       ''
     ];
 
-    const tableHeaders = isFrenchPage
-      ? ['Référence', 'Produit', 'Unités de commande', 'Pièces par unité']
-      : ['Artikelnummer', 'Product', 'Aantal besteleenheden', 'Stuks per besteleenheid'];
-    lines.push(tableHeaders.join(' | '));
-    lines.push(tableHeaders.map(function (header) { return '-'.repeat(header.length); }).join('-+-'));
+    lines.push(isFrenchPage ? 'Détail de la commande' : 'Besteloverzicht');
+    lines.push('');
 
-    products.forEach(function (product) {
-      const name = isFrenchPage ? product.name : product.mailName;
-      const productName = [product.brand, name]
-        .filter(Boolean)
-        .join(' ')
-        .replace(/\|/g, '/');
-      lines.push([
-        product.code,
-        productName,
-        String(product.quantity),
-        String(product.packSize)
-      ].join(' | '));
+    products.forEach(function (product, index) {
+      const name = (isFrenchPage ? product.name : product.mailName) || product.name || '';
+      const brand = (product.brand || '').trim();
+      const title = brand && !name.toLowerCase().startsWith(brand.toLowerCase())
+        ? `${brand} ${name}`
+        : name;
+      const unit = isFrenchPage
+        ? (product.quantity === 1 ? 'unité de commande' : 'unités de commande')
+        : (product.quantity === 1 ? 'besteleenheid' : 'besteleenheden');
+      const pieces = isFrenchPage ? 'pièces par unité' : 'stuks per besteleenheid';
+
+      lines.push(`${index + 1}. ${title}`);
+      lines.push(`${isFrenchPage ? 'Référence' : 'Artikelnummer'}: ${product.code}`);
+      lines.push(`${product.quantity} ${unit} · ${product.packSize} ${pieces}`);
+      lines.push('');
     });
 
     lines.push('', isFrenchPage ? 'Coordonnées :' : 'Klantgegevens:');
