@@ -10,8 +10,12 @@
 
   const hmcCategories = ['hmc-benl', 'hmc-befr'];
   const mrcCategories = ['shortfiller-benl', 'shortfiller-befr', 'pijptabak-benl', 'pijptabak-befr'];
+  const fullAssortmentCategories = [
+    'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
+    'pijptabak-benl', 'pijptabak-befr'
+  ];
   const categoriesByAssortment = new Map([
-    ['hmc', hmcCategories],
+    ['hmc', fullAssortmentCategories],
     ['alleen hmc', hmcCategories],
     ['uniquement hmc', hmcCategories],
     ['mrc', mrcCategories],
@@ -20,26 +24,11 @@
     ['mrc + pijptabak', mrcCategories],
     ['uniquement mrc + tabac a pipe', mrcCategories],
     ['mrc + tabac a pipe', mrcCategories],
-    ['alle categorieen', [
-      'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
-      'pijptabak-benl', 'pijptabak-befr'
-    ]],
-    ['toutes les categories', [
-      'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
-      'pijptabak-benl', 'pijptabak-befr'
-    ]],
-    ['hmc + mrc + pijptabak', [
-      'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
-      'pijptabak-benl', 'pijptabak-befr'
-    ]],
-    ['hmc + mrc + pipe', [
-      'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
-      'pijptabak-benl', 'pijptabak-befr'
-    ]],
-    ['hmc + mrc + tabac a pipe', [
-      'hmc-benl', 'hmc-befr', 'shortfiller-benl', 'shortfiller-befr',
-      'pijptabak-benl', 'pijptabak-befr'
-    ]]
+    ['alle categorieen', fullAssortmentCategories],
+    ['toutes les categories', fullAssortmentCategories],
+    ['hmc + mrc + pijptabak', fullAssortmentCategories],
+    ['hmc + mrc + pipe', fullAssortmentCategories],
+    ['hmc + mrc + tabac a pipe', fullAssortmentCategories]
   ]);
 
 
@@ -405,15 +394,24 @@
       ''
     ];
 
+    const tableHeaders = isFrenchPage
+      ? ['Référence', 'Produit', 'Unités de commande', 'Pièces par unité']
+      : ['Artikelnummer', 'Product', 'Aantal besteleenheden', 'Stuks per besteleenheid'];
+    lines.push(tableHeaders.join(' | '));
+    lines.push(tableHeaders.map(function (header) { return '-'.repeat(header.length); }).join('-+-'));
+
     products.forEach(function (product) {
-      const unit = isFrenchPage
-        ? (product.quantity === 1 ? 'unité de commande' : 'unités de commande')
-        : (product.quantity === 1 ? 'besteleenheid' : 'besteleenheden');
-      const pieces = isFrenchPage ? 'pièces par unité de commande' : 'stuks per besteleenheid';
       const name = isFrenchPage ? product.name : product.mailName;
-      lines.push(
-        `${product.code} - ${product.brand} ${name} - ${product.quantity} ${unit} (${product.packSize} ${pieces})`
-      );
+      const productName = [product.brand, name]
+        .filter(Boolean)
+        .join(' ')
+        .replace(/\|/g, '/');
+      lines.push([
+        product.code,
+        productName,
+        String(product.quantity),
+        String(product.packSize)
+      ].join(' | '));
     });
 
     lines.push('', isFrenchPage ? 'Coordonnées :' : 'Klantgegevens:');
